@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTS Seni Budaya 8 - SMP Muhammadiyah Plus Gunungpring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background-color: #f0fdf4; color: #1e293b; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); border: 1px solid #bdfbd7; box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.1); }
+        .option-btn { transition: all 0.2s ease; }
+        .selected-emerald { border-color: #059669 !important; background-color: #ecfdf5 !important; }
+        .correct-ans { border-color: #10b981 !important; background-color: #d1fae5 !important; }
+        .partial-ans { border-color: #f59e0b !important; background-color: #fef3c7 !important; }
+        .wrong-ans { border-color: #ef4444 !important; background-color: #fee2e2 !important; }
+        .drawer-transition { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <header class="w-full bg-white border-b border-emerald-100 p-4 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-700 p-2.5 rounded-2xl text-white shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <h1 class="text-sm font-black text-slate-900 leading-none uppercase tracking-tighter">Seni Budaya 8</h1>
+                    <p class="text-[10px] text-emerald-600 font-bold uppercase tracking-widest italic">ASTS Genap • SMP MUH PLUS</p>
+                </div>
+            </div>
+            <button onclick="ui.toggleMenu()" class="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="app" class="w-full max-w-2xl px-4 py-8">
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-[2.5rem] p-10 text-center mt-10 border-t-8 border-emerald-700 shadow-xl">
+            <h2 class="text-2xl font-black text-slate-900 mb-2 uppercase tracking-tight">Kuis Ragam Hias</h2>
+            <p class="text-slate-500 mb-10 font-medium italic">"Keindahan Ragam Hias Nusantara"</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-10 text-center uppercase font-black text-[10px]">
+                <div class="bg-emerald-50 p-6 rounded-3xl border border-emerald-100">
+                    <p class="text-emerald-400 mb-1">Cacah Soal</p>
+                    <p class="text-lg text-emerald-800">50 Soal</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200">
+                    <p class="text-slate-400 mb-1">Kurikulum</p>
+                    <p class="text-lg text-emerald-800">Merdeka</p>
+                </div>
+            </div>
+
+            <button onclick="quizApp.start()" class="w-full py-5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-3xl font-black text-xl shadow-lg active:scale-95 transition-all uppercase tracking-widest">
+                MULAI KREASI 🚀
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-end mb-4 px-2">
+                <span id="question-counter" class="text-lg font-black text-slate-900 italic tracking-tighter">Soal 1/50</span>
+                <span id="progress-percent" class="text-xs font-bold text-emerald-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 mb-8 overflow-hidden">
+                <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-500 w-0"></div>
+            </div>
+
+            <div class="glass-card rounded-[2.5rem] p-8 md:p-12 relative min-h-[500px] flex flex-col">
+                <div id="type-badge" class="absolute -top-3 left-8 px-4 py-1 bg-slate-800 text-white text-[9px] font-black rounded-full uppercase italic tracking-widest">Pilihan Ganda</div>
+                
+                <div id="question-area" class="mb-8 mt-4">
+                    <div id="question-text" class="text-lg font-bold text-slate-800 leading-relaxed"></div>
+                </div>
+
+                <!-- Input area for Uraian/Isian -->
+                <div id="text-container" class="hidden mb-6">
+                    <textarea id="text-input" rows="4" class="w-full p-4 border-2 border-emerald-100 rounded-2xl focus:border-emerald-500 outline-none text-sm font-medium" placeholder="Ketik jawabanmu..."></textarea>
+                    <button id="text-check-btn" onclick="quizApp.showTextFeedback()" class="mt-4 w-full py-3 bg-emerald-600 text-white rounded-xl font-bold uppercase text-xs">Konfirmasi Jawaban</button>
+                </div>
+
+                <!-- Match area -->
+                <div id="match-container" class="hidden mb-6 grid grid-cols-1 gap-3"></div>
+
+                <div id="options-container" class="grid grid-cols-1 gap-4 mb-8"></div>
+
+                <div id="feedback-area" class="hidden p-5 rounded-2xl mb-8 text-center font-bold text-sm border-2"></div>
+
+                <div id="tips-box" class="hidden p-5 bg-amber-50 rounded-2xl mb-8 flex gap-4 border border-amber-100">
+                    <div class="text-2xl">💡</div>
+                    <div>
+                        <p class="text-[10px] font-black text-amber-600 uppercase mb-1">Tips Jitu:</p>
+                        <p id="tips-text" class="text-xs text-slate-700 font-bold italic"></p>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-8 flex gap-4 border-t border-slate-100">
+                    <button id="prev-btn" onclick="quizApp.prev()" class="flex-1 py-4 bg-slate-100 text-slate-400 rounded-2xl font-black text-xs uppercase">Kembali</button>
+                    <button id="next-btn" onclick="quizApp.next()" class="flex-[2] py-4 bg-emerald-700 text-white rounded-2xl font-black text-xs shadow-lg uppercase tracking-widest hover:bg-emerald-800 transition-all">Lanjut →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-[2.5rem] p-10 text-center shadow-2xl mt-10 border-t-8 border-emerald-700">
+            <h2 class="text-3xl font-black text-slate-900 mb-2 uppercase tracking-tight">Hasil Akhir</h2>
+            <div class="flex justify-center gap-8 my-10">
+                <div class="text-center">
+                    <div class="w-24 h-24 rounded-[2rem] bg-emerald-700 flex items-center justify-center mb-2 shadow-xl mx-auto transform -rotate-2 text-4xl font-black text-white">
+                        <span id="final-score">0</span>
+                    </div>
+                    <p class="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Skor Kamu</p>
+                </div>
+            </div>
+            <div id="grade-message" class="mb-10 text-sm font-bold text-slate-600 bg-emerald-50 p-6 rounded-2xl border border-dashed border-emerald-200"></div>
+            <button onclick="location.reload()" class="w-full py-5 bg-slate-900 text-white rounded-3xl font-black text-xl uppercase tracking-widest hover:bg-black transition-all">ULANGI BELAJAR 🔄</button>
+        </div>
+    </main>
+
+    <div id="drawer-overlay" onclick="ui.toggleMenu()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="drawer" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 translate-x-full drawer-transition p-8 overflow-y-auto">
+        <h3 class="font-black text-lg uppercase mb-6 border-b pb-4">Peta Soal</h3>
+        <div class="grid grid-cols-5 gap-2" id="nav-grid"></div>
+    </div>
+
+    <script>
+        const questionsData = [
+            // PG (1-20)
+            { id: 1, q: "Bentuk dasar hiasan yang biasanya menjadi pola yang diulang-ulang dalam suatu karya kerajinan atau seni disebut...", options: ["Lukisan", "Ragam Hias", "Mozaik", "Kolase"], correct: [1], tips: "Ragam hias juga sering disebut ornamen." },
+            { id: 2, q: "Tujuan utama dari pembuatan ragam hias pada benda pakai atau karya seni adalah...", options: ["Agar benda menjadi mahal", "Memperindah dan memberi makna simbolis", "Menambah berat benda", "Menutup cacat pada benda"], correct: [1], tips: "Selain estetika (indah), ragam hias punya pesan tertentu (simbolis)." },
+            { id: 3, q: "Kekayaan ragam hias di Indonesia sangat dipengaruhi oleh faktor berikut, kecuali...", options: ["Flora dan Fauna", "Kepercayaan setempat", "Kondisi Alam", "Jumlah penduduk"], correct: [3], tips: "Alam dan budaya setempatlah yang membentuk pola ragam hias kita." },
+            { id: 4, q: "Ragam hias yang mengambil inspirasi dari bentuk daun, bunga, dan biji-bijian termasuk jenis ragam hias...", options: ["Fauna", "Geometris", "Flora", "Figuratif"], correct: [2], tips: "Flora = Tumbuhan." },
+            { id: 5, q: "Ragam hias yang menggunakan unsur garis, bidang, dan bentuk matematis seperti lingkaran dan segitiga disebut...", options: ["Geometris", "Flora", "Fauna", "Abstrak"], correct: [0], tips: "Pola ini biasanya sangat teratur secara matematis." },
+            { id: 6, q: "Burung, gajah, dan ikan sering digunakan sebagai objek dalam ragam hias jenis...", options: ["Figuratif", "Flora", "Geometris", "Fauna"], correct: [3], tips: "Fauna = Hewan." },
+            { id: 7, q: "Jika sebuah ragam hias menampilkan bentuk manusia yang sudah digayakan, maka disebut ragam hias...", options: ["Geometris", "Figuratif", "Stilisasi", "Deformasi"], correct: [1], tips: "Figuratif mengambil objek manusia." },
+            { id: 8, q: "Pola ragam hias yang memiliki keseimbangan antara sisi kanan dan kiri yang sama persis disebut pola...", options: ["Asimetris", "Simetris", "Tepi", "Menyudut"], correct: [1], tips: "Simetris = Kembar/Seimbang sama sisi." },
+            { id: 9, q: "Pola ragam hias yang keseimbangannya tidak sama bentuknya tapi tetap terlihat harmonis disebut pola...", options: ["Simetris", "Menyudut", "Asimetris", "Beraturan"], correct: [2], tips: "Asimetris tidak identik kiri-kanan nanging tetep indah." },
+            { id: 10, q: "Ragam hias yang diletakkan secara berulang di pinggiran sebuah benda kerajinan mengikuti pola...", options: ["Pola Menyudut", "Pola Tengah", "Pola Tepi", "Pola Bebas"], correct: [2], tips: "Biasanya ditemukan di pinggir taplak meja atau kain." },
+            { id: 11, q: "Menyederhanakan bentuk asli menjadi bentuk hiasan tanpa menghilangkan ciri khasnya disebut teknik...", options: ["Deformasi", "Stilisasi", "Distorsi", "Realisme"], correct: [1], tips: "Stilisasi = Penggayaan (stilasi)." },
+            { id: 12, q: "Mengubah bentuk objek secara drastis untuk mendapatkan kesan baru yang lebih artistik disebut teknik...", options: ["Stilisasi", "Deformasi", "Perspektif", "Gradasi"], correct: [1], tips: "Deformasi mengubah struktur bentuk aslinya." },
+            { id: 13, q: "Relief pada candi-candi di Indonesia merupakan contoh penerapan ragam hias pada media...", options: ["Tekstil", "Kayu", "Batu", "Logam"], correct: [2], tips: "Candi terbuat dari susunan batu." },
+            { id: 14, q: "Batik dan tenun adalah contoh penerapan ragam hias pada bidang...", options: ["Kayu", "Batu", "Logam", "Tekstil"], correct: [3], tips: "Tekstil berkaitan dengan kain dan benang." },
+            { id: 15, q: "Ukiran pada pintu rumah adat (misal Jepara atau Toraja) menggunakan media...", options: ["Kayu", "Batu", "Kaca", "Plastik"], correct: [0], tips: "Kayu adalah bahan utama ukiran tradisional nusantara." },
+            { id: 16, q: "Langkah pertama yang harus dilakukan dalam menggambar ragam hias adalah...", options: ["Mewarnai", "Membuat sketsa/pola dasar", "Menentukan jenis objek", "Melakukan stilisasi"], correct: [2], tips: "Tentukan dulu mau gambar apa (Flora/Fauna/dll) sebelum pegang pensil." },
+            { id: 17, q: "Penempatan ragam hias yang difokuskan pada pojok-pojok bidang gambar disebut...", options: ["Pola Tepi", "Pola Menyudut", "Pola Simetris", "Pola Pusat"], correct: [1], tips: "Menyudut = Di sudut/pojok." },
+            { id: 18, q: "Ragam hias seringkali mengandung makna simbolis. Apa arti dari 'makna simbolis'?", options: ["Pesan atau nilai tertentu", "Harga yang mahal", "Warna yang mencolok", "Ukuran yang besar"], correct: [0], tips: "Setiap motif biasanya punya doa atau harapan di baliknya." },
+            { id: 19, q: "Batik parang dari Jawa sering kita jumpai di lingkungan sekitar. Ini adalah contoh penerapan ragam hias di bidang...", options: ["Arsitektur", "Tekstil", "Furnitur", "Senjata"], correct: [1], tips: "Batik adalah kerajinan tekstil." },
+            { id: 20, q: "Sebuah bentuk flora yang diubah sedemikian rupa sehingga bentuk aslinya hampir tidak dikenali namun tetap indah menunjukkan teknik...", options: ["Realis", "Deformasi", "Stilisasi", "Naturalis"], correct: [1], tips: "Perubahan drastis = Deformasi." },
+
+            // PGK (21-25)
+            { id: 21, q: "[KOMPLEKS] Manakah pernyataan yang BENAR mengenai konsep ragam hias? (Pilih 2)", options: ["Hanya berfungsi sebagai penutup cacat", "Dapat memberikan makna simbolis", "Bentuknya selalu harus realistis/nyata", "Biasanya membentuk pola yang diulang-ulang"], correct: [1, 3], multiple: true, type: "Complex", tips: "Ragam hias itu berpola (repetisi) dan bermakna." },
+            { id: 22, q: "[KOMPLEKS] Berikut yang termasuk jenis ragam hias berdasarkan objeknya adalah... (Pilih 2)", options: ["Geometris", "Ekspresionis", "Fauna", "Kubisme"], correct: [0, 2], multiple: true, type: "Complex", tips: "Flora, Fauna, Geometris, Figuratif adalah 4 pilar utama." },
+            { id: 23, q: "[KOMPLEKS] Karakteristik dari pola ragam hias simetris adalah... (Pilih 2)", options: ["Sisi kanan dan kiri sama persis", "Terkesan bebas dan dinamis", "Menghasilkan kesan formal dan stabil", "Bentuknya acak/random"], correct: [0, 2], multiple: true, type: "Complex", tips: "Simetris itu kaku/formal tapi tenang dan stabil." },
+            { id: 24, q: "[KOMPLEKS] Teknik penggayaan dalam ragam hias meliputi... (Pilih 2)", options: ["Stilisasi", "Linier", "Deformasi", "Pointilis"], correct: [0, 2], multiple: true, type: "Complex", tips: "Stilisasi (stilasi) dan Deformasi adalah teknik utama." },
+            { id: 25, q: "[KOMPLEKS] Media apa saja yang biasa digunakan untuk menerapkan ragam hias di Indonesia? (Pilih 2)", options: ["Kertas koran", "Kain (Tekstil)", "Kayu", "Pasir pantai"], correct: [1, 2], multiple: true, type: "Complex", tips: "Batik (kain) dan Ukiran (kayu) sangat dominan." },
+
+            // Menjodohkan (26-35) - Disimulasikan sebagai Pilihan Pasangan yang Benar
+            { id: 26, q: "[MENJODOHKAN] Pasangkan istilah berikut: Ragam Hias - ...", options: ["Karya seni tanpa pola", "Hiasan dengan pola berulang", "Lukisan pemandangan", "Patung manusia"], correct: [1], type: "MJ" },
+            { id: 27, q: "[MENJODOHKAN] Pasangkan objek dengan jenisnya: Bunga Matahari - ...", options: ["Fauna", "Flora", "Geometris", "Figuratif"], correct: [1], type: "MJ" },
+            { id: 28, q: "[MENJODOHKAN] Pasangkan objek dengan jenisnya: Burung Cendrawasih - ...", options: ["Geometris", "Flora", "Fauna", "Figuratif"], correct: [2], type: "MJ" },
+            { id: 29, q: "[MENJODOHKAN] Pasangkan teknik: Stilisasi - ...", options: ["Mengubah drastis", "Menyederhanakan bentuk", "Memberi warna", "Membuat sketsa"], correct: [1], type: "MJ" },
+            { id: 30, q: "[MENJODOHKAN] Pasangkan teknik: Deformasi - ...", options: ["Mengubah bentuk secara drastis", "Meniru alam", "Garis lurus", "Pola kotak"], correct: [0], type: "MJ" },
+            { id: 31, q: "[MENJODOHKAN] Pasangkan pola: Simetris - ...", options: ["Tidak sama sisi", "Sisi kanan-kiri kembar", "Hanya di sudut", "Hanya di pinggir"], correct: [1], type: "MJ" },
+            { id: 32, q: "[MENJODOHKAN] Pasangkan media: Ukiran - ...", options: ["Media Batu/Logam", "Media Kayu", "Media Tekstil", "Media Kaca"], correct: [1], type: "MJ" },
+            { id: 33, q: "[MENJODOHKAN] Pasangkan objek: Segitiga dan Lingkaran - ...", options: ["Geometris", "Flora", "Fauna", "Figuratif"], correct: [0], type: "MJ" },
+            { id: 34, q: "[MENJODOHKAN] Pasangkan pola: Asimetris - ...", options: ["Kembar sisi", "Tidak sama tapi harmonis", "Pola melingkar", "Pola lurus"], correct: [1], type: "MJ" },
+            { id: 35, q: "[MENJODOHKAN] Pasangkan media: Batik - ...", options: ["Kayu", "Tekstil (Kain)", "Batu", "Logam"], correct: [1], type: "MJ" },
+
+            // Isian Singkat (36-45)
+            { id: 36, q: "Nama lain dari ragam hias adalah...", options: ["Ornamen"], type: "Isian", tips: "Serapan dari bahasa asing." },
+            { id: 37, q: "Ragam hias yang terinspirasi dari bentuk manusia disebut ragam hias...", options: ["Figuratif"], type: "Isian", tips: "Objeknya manusia." },
+            { id: 38, q: "Pola ragam hias yang diletakkan di sudut bidang disebut pola...", options: ["Menyudut"], type: "Isian", tips: "Biasa di pojok taplak." },
+            { id: 39, q: "Teknik menyederhanakan bentuk asli tanpa menghilangkan ciri khasnya disebut...", options: ["Stilisasi", "Stilasi"], type: "Isian", tips: "Penggayaan." },
+            { id: 40, q: "Relief di dinding candi merupakan penerapan ragam hias pada media...", options: ["Batu"], type: "Isian", tips: "Bahan keras alam." },
+            { id: 41, q: "Ragam hias yang polanya menggunakan garis dan bidang matematis adalah...", options: ["Geometris"], type: "Isian", tips: "Segitiga, lingkaran, kotak." },
+            { id: 42, q: "Prinsip keseimbangan yang membagi dua sisi sama persis disebut...", options: ["Simetris"], type: "Isian", tips: "Identik." },
+            { id: 43, q: "Langkah setelah menentukan objek dalam menggambar ragam hias adalah membuat...", options: ["Sketsa", "Pola dasar"], type: "Isian", tips: "Rancangan awal." },
+            { id: 44, q: "Teknik mengubah bentuk secara drastis untuk kesan baru disebut...", options: ["Deformasi"], type: "Isian", tips: "Bentuk asli berubah total." },
+            { id: 45, q: "Batik dibuat di atas media...", options: ["Tekstil", "Kain"], type: "Isian", tips: "Bahan sandang." },
+
+            // Uraian (46-50)
+            { id: 46, q: "Jelaskan apa yang dimaksud dengan ragam hias dan apa fungsi utamanya!", key: "Ragam hias (ornamen) adalah bentuk dasar hiasan yang biasanya menjadi pola berulang dalam karya seni. Fungsinya adalah memperindah benda (estetika) dan memberikan makna simbolis atau pesan tertentu.", type: "Uraian", tips: "Definisi + Fungsi (Indah & Simbolis)." },
+            { id: 47, q: "Sebutkan dan jelaskan 4 jenis ragam hias berdasarkan objeknya!", key: "1. Flora: tumbuhan (daun, bunga). 2. Fauna: hewan (burung, ikan). 3. Geometris: garis/bidang matematis. 4. Figuratif: manusia yang digayakan.", type: "Uraian", tips: "Flora, Fauna, Geometris, Figuratif." },
+            { id: 48, q: "Apa perbedaan antara teknik stilisasi dan teknik deformasi?", key: "Stilisasi adalah menyederhanakan bentuk asli tanpa menghilangkan ciri khasnya (penggayaan), sedangkan deformasi adalah mengubah bentuk secara drastis untuk mendapatkan kesan baru yang lebih artistik.", type: "Uraian", tips: "Sederhana vs Drastis." },
+            { id: 49, q: "Sebutkan 3 media yang biasa digunakan dalam penerapan ragam hias nusantara beserta contohnya!", key: "1. Tekstil (contoh: batik, tenun). 2. Kayu (contoh: ukiran pintu rumah adat). 3. Batu (contoh: relief candi).", type: "Uraian", tips: "Tekstil, Kayu, Batu." },
+            { id: 50, q: "Sebutkan langkah-langkah dalam menggambar ragam hias secara urut!", key: "1. Tentukan jenis objek. 2. Buat sketsa atau pola dasar. 3. Lakukan stilisasi atau deformasi. 4. Ulangi pola sesuai komposisi. 5. Berikan warna.", type: "Uraian", tips: "Objek -> Sketsa -> Gaya -> Ulang -> Warna." }
+        ];
+
+        const ui = {
+            toggleMenu() {
+                const drawer = document.getElementById('drawer');
+                const overlay = document.getElementById('drawer-overlay');
+                if (drawer.classList.contains('translate-x-full')) {
+                    overlay.classList.remove('hidden');
+                    setTimeout(() => overlay.classList.add('opacity-100'), 10);
+                    drawer.classList.remove('translate-x-full');
+                } else {
+                    overlay.classList.remove('opacity-100');
+                    setTimeout(() => overlay.classList.add('hidden'), 300);
+                    drawer.classList.add('translate-x-full');
+                }
+            }
+        };
+
+        const quizApp = {
+            currentIndex: 0,
+            score: 0,
+            userChoices: [],
+            isSubmitted: [],
+            isCorrect: [], // Store as null, 0 (salah), 0.5 (mendekati), 1 (benar)
+
+            init() {
+                this.userChoices = new Array(questionsData.length).fill(null).map((_, i) => questionsData[i].multiple ? [] : "");
+                this.isSubmitted = new Array(questionsData.length).fill(false);
+                this.isCorrect = new Array(questionsData.length).fill(null);
+                this.initNavGrid();
+                this.renderQuestion();
+            },
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            },
+
+            initNavGrid() {
+                const grid = document.getElementById('nav-grid');
+                grid.innerHTML = '';
+                questionsData.forEach((_, idx) => {
+                    const btn = document.createElement('button');
+                    btn.id = `nav-${idx}`;
+                    btn.innerText = idx + 1;
+                    btn.className = "h-10 w-full rounded-lg flex items-center justify-center font-bold text-[10px] border transition-all bg-white border-slate-200 text-slate-400 shadow-sm";
+                    btn.onclick = () => { this.currentIndex = idx; this.renderQuestion(); ui.toggleMenu(); };
+                    grid.appendChild(btn);
+                });
+            },
+
+            renderQuestion() {
+                const q = questionsData[this.currentIndex];
+                const optContainer = document.getElementById('options-container');
+                const feedback = document.getElementById('feedback-area');
+                const textCont = document.getElementById('text-container');
+                const textInput = document.getElementById('text-input');
+                const nextBtn = document.getElementById('next-btn');
+                const tipsBox = document.getElementById('tips-box');
+                const tipsText = document.getElementById('tips-text');
+
+                const prog = ((this.currentIndex + 1) / questionsData.length) * 100;
+                document.getElementById('progress-bar').style.width = `${prog}%`;
+                document.getElementById('progress-percent').innerText = `${Math.round(prog)}%`;
+                document.getElementById('question-counter').innerText = `Soal ${this.currentIndex + 1}/50`;
+                
+                let typeText = "Pilihan Ganda";
+                if(q.multiple) typeText = "Pilihan Kompleks";
+                else if(q.type === "MJ") typeText = "Menjodohkan";
+                else if(q.type === "Isian") typeText = "Isian Singkat";
+                else if(q.type === "Uraian") typeText = "Uraian";
+                document.getElementById('type-badge').innerText = typeText;
+
+                document.getElementById('question-text').innerHTML = q.q;
+                feedback.classList.add('hidden');
+                optContainer.innerHTML = '';
+                textCont.classList.add('hidden');
+                tipsBox.classList.add('hidden');
+
+                const submitted = this.isSubmitted[this.currentIndex];
+
+                if (q.type === "Uraian" || q.type === "Isian") {
+                    textCont.classList.remove('hidden');
+                    textInput.value = this.userChoices[this.currentIndex];
+                    textInput.disabled = submitted;
+                    document.getElementById('text-check-btn').classList.toggle('hidden', submitted);
+                } else {
+                    q.options.forEach((opt, idx) => {
+                        const btn = document.createElement('button');
+                        const isSelected = q.multiple ? this.userChoices[this.currentIndex].includes(idx) : this.userChoices[this.currentIndex] === idx;
+                        btn.className = `option-btn w-full p-4 text-left rounded-2xl border-2 font-bold text-slate-700 flex items-center gap-4 transition-all ${isSelected ? 'selected-emerald shadow-sm' : 'bg-white border-slate-200 hover:border-emerald-200'}`;
+                        
+                        if (submitted) {
+                            btn.disabled = true;
+                            if (q.correct.includes(idx)) btn.classList.add('correct-ans');
+                            else if (isSelected) btn.classList.add('wrong-ans');
+                        } else {
+                            btn.onclick = () => this.handleOptionClick(idx);
+                        }
+
+                        const prefixChar = String.fromCharCode(65 + idx);
+                        const prefix = q.multiple ? `<div class="w-5 h-5 border-2 rounded ${isSelected ? 'bg-emerald-600 border-emerald-600' : 'border-slate-300'} flex items-center justify-center text-[10px] text-white">${isSelected ? '✓' : ''}</div>` : `<span class="w-8 h-8 flex items-center justify-center rounded-lg ${isSelected ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-600'} text-xs font-black">${prefixChar}</span>`;
+                        btn.innerHTML = `${prefix}<span class="text-sm font-medium">${opt}</span>`;
+                        optContainer.appendChild(btn);
+                    });
+                }
+
+                if (submitted) {
+                    this.showFeedback();
+                    tipsBox.classList.remove('hidden');
+                    tipsText.innerText = q.tips;
+                }
+                
+                if (q.multiple && !submitted) nextBtn.innerText = "Konfirmasi Jawaban";
+                else nextBtn.innerText = this.currentIndex === questionsData.length - 1 ? "Lihat Hasil ✨" : "Lanjut →";
+
+                this.updateNavStyles();
+            },
+
+            handleOptionClick(idx) {
+                const q = questionsData[this.currentIndex];
+                if (q.multiple) {
+                    const sel = this.userChoices[this.currentIndex];
+                    if (sel.includes(idx)) this.userChoices[this.currentIndex] = sel.filter(i => i !== idx);
+                    else this.userChoices[this.currentIndex].push(idx);
+                    this.renderQuestion();
+                } else {
+                    this.userChoices[this.currentIndex] = idx;
+                    this.evaluateAnswer();
+                }
+            },
+
+            evaluateAnswer() {
+                const q = questionsData[this.currentIndex];
+                const choice = this.userChoices[this.currentIndex];
+                let val = 0;
+                if (q.multiple) {
+                    if (choice.length === 0) return;
+                    const correctCount = q.correct.filter(i => choice.includes(i)).length;
+                    const wrongCount = choice.filter(i => !q.correct.includes(i)).length;
+                    if(correctCount === q.correct.length && wrongCount === 0) val = 1;
+                    else if(correctCount > 0) val = 0.5;
+                } else if (q.type === "Isian") {
+                    const ok = q.options.some(opt => choice.toLowerCase().trim().includes(opt.toLowerCase().trim()));
+                    val = ok ? 1 : 0;
+                } else {
+                    val = choice === q.correct[0] ? 1 : 0;
+                }
+                
+                this.isCorrect[this.currentIndex] = val;
+                this.isSubmitted[this.currentIndex] = true;
+                this.renderQuestion();
+            },
+
+            showTextFeedback() {
+                const val = document.getElementById('text-input').value.trim();
+                if (!val) return;
+                this.userChoices[this.currentIndex] = val;
+                this.evaluateAnswer();
+            },
+
+            showFeedback() {
+                const q = questionsData[this.currentIndex];
+                const fb = document.getElementById('feedback-area');
+                fb.classList.remove('hidden');
+                
+                if (q.type === "Uraian") {
+                    fb.innerHTML = `
+                        <div class="text-left">
+                            <p class="text-[10px] font-black text-emerald-600 uppercase mb-2 tracking-widest">Kunci Jawaban Referensi:</p>
+                            <div class="p-4 bg-white border border-slate-100 rounded-xl text-slate-800 text-sm italic mb-4">${q.key}</div>
+                            <p class="text-[9px] font-bold text-slate-400 uppercase mb-2 text-center">Pilih tingkatan kebenaran jawabanmu:</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="quizApp.markUraian(1)" class="bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-xl text-[10px] font-black shadow-md transition-all">BENER</button>
+                                <button onclick="quizApp.markUraian(0.5)" class="bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl text-[10px] font-black shadow-md transition-all">MENDEKATI</button>
+                                <button onclick="quizApp.markUraian(0)" class="bg-red-500 hover:bg-red-600 text-white py-2 rounded-xl text-[10px] font-black shadow-md transition-all">SALAH</button>
+                            </div>
+                        </div>`;
+                    fb.className = "p-5 bg-emerald-50 border-emerald-100 rounded-2xl mb-8 shadow-sm";
+                } else {
+                    const score = this.isCorrect[this.currentIndex];
+                    if (score === 1) {
+                        fb.innerText = "MANTAP! Jawabanmu bener.";
+                        fb.className = "p-4 rounded-2xl mb-8 text-center font-black bg-emerald-100 text-emerald-700 border-emerald-200 shadow-sm";
+                    } else if (score === 0.5) {
+                        fb.innerText = "LUMAYAN! Isih kurang lengkap.";
+                        fb.className = "p-4 rounded-2xl mb-8 text-center font-black bg-amber-100 text-amber-700 border-amber-200 shadow-sm";
+                    } else {
+                        const correctStr = q.correct ? q.correct.map(i => q.options[i]).join(", ") : q.options[0];
+                        fb.innerText = "YAH! Jawaban sing bener: " + correctStr;
+                        fb.className = "p-4 rounded-2xl mb-8 text-center font-black bg-red-50 text-red-600 border-red-100 shadow-sm";
+                    }
+                }
+            },
+
+            markUraian(val) {
+                this.isCorrect[this.currentIndex] = val;
+                this.updateNavStyles();
+                this.next();
+            },
+
+            updateNavStyles() {
+                questionsData.forEach((_, idx) => {
+                    const el = document.getElementById(`nav-${idx}`);
+                    if (!el) return;
+                    el.className = `h-10 w-full rounded-lg flex items-center justify-center font-bold text-[10px] border transition-all shadow-sm ${this.currentIndex === idx ? 'ring-2 ring-emerald-400 z-10' : ''}`;
+                    
+                    if (this.isSubmitted[idx]) {
+                        const s = this.isCorrect[idx];
+                        if (s === 1) el.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+                        else if (s === 0.5) el.classList.add('bg-amber-500', 'text-white', 'border-amber-500');
+                        else el.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                    } else {
+                        el.classList.add('bg-white', 'text-slate-400', 'border-slate-200');
+                    }
+                });
+            },
+
+            next() {
+                if (!this.isSubmitted[this.currentIndex] && questionsData[this.currentIndex].type !== "Uraian") {
+                    if(questionsData[this.currentIndex].type === "Isian") this.showTextFeedback();
+                    return;
+                }
+                if (this.currentIndex < questionsData.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.showResults();
+                }
+            },
+
+            prev() {
+                if (this.currentIndex > 0) {
+                    this.currentIndex--;
+                    this.renderQuestion();
+                }
+            },
+
+            showResults() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                
+                const totalPossible = questionsData.length;
+                const totalScored = this.isCorrect.reduce((a, b) => a + (b || 0), 0);
+                const finalScore = Math.round((totalScored / totalPossible) * 100);
+                
+                document.getElementById('final-score').innerText = finalScore;
+                const msg = document.getElementById('grade-message');
+                
+                if (finalScore >= 85) msg.innerHTML = "🏆 MASYA ALLAH! Pemahamanmu babagan Ragam Hias Nusantara pancen luar biasa. Terus kembangke senimu!";
+                else if (finalScore >= 70) msg.innerHTML = "🌟 JAYYID JIDDAN! Hasil sing apik. Kowe wis ngerti akeh babagan pola lan teknik ragam hias.";
+                else msg.innerHTML = "📚 TETAP SEMANGAT! Isih ana wektu kanggo sinau maneh. Coba ulangi kuis iki lan gatekake tips-tips jitu sing ana.";
+                
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#059669', '#10b981', '#ffffff'] });
+            }
+        };
+
+        window.onload = () => quizApp.init();
+    </script>
+</body>
+</html>
